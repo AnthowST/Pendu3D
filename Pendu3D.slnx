@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Pendu3D.Client/Pendu3D.Client.csproj" />
+    <Project Path="src/Pendu3D.Server/Pendu3D.Server.csproj" />
+    <Project Path="src/Pendu3D.Shared/Pendu3D.Shared.csproj" />
+  </Folder>
+</Solution>

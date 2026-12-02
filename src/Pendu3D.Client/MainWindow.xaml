@@ -1,0 +1,185 @@
+<Window x:Class="Pendu3D.Client.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Pendu 3D — Multijoueur" Width="1280" Height="820" MinWidth="1040" MinHeight="700"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}">
+  <Grid>
+
+    <!-- ================= ÉCRAN DE CONNEXION ================= -->
+    <Grid x:Name="ConnectView">
+      <Grid.Background>
+        <RadialGradientBrush Center="0.5,0.35" GradientOrigin="0.5,0.35" RadiusX="0.75" RadiusY="0.8">
+          <GradientStop Color="#1C2A5C" Offset="0"/>
+          <GradientStop Color="#0B0F1C" Offset="1"/>
+        </RadialGradientBrush>
+      </Grid.Background>
+
+      <Border Style="{StaticResource Card}" Width="440" Padding="36,34" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel>
+          <TextBlock HorizontalAlignment="Center" FontSize="46" FontWeight="Black">
+            <Run Text="PENDU"/><Run Text=" 3D" Foreground="{StaticResource AccentBrush}"/>
+          </TextBlock>
+          <TextBlock Text="Devinez le mot à plusieurs, en réseau" Foreground="{StaticResource MutedBrush}"
+                     HorizontalAlignment="Center" Margin="0,2,0,28"/>
+
+          <TextBlock Text="TON PSEUDO" Style="{StaticResource Label}"/>
+          <TextBox x:Name="NameBox" MaxLength="16" KeyDown="ConnectField_KeyDown"/>
+
+          <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition/>
+              <ColumnDefinition Width="12"/>
+              <ColumnDefinition Width="100"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Text="ADRESSE DU SERVEUR" Style="{StaticResource Label}"/>
+              <TextBox x:Name="HostBox" KeyDown="ConnectField_KeyDown"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="PORT" Style="{StaticResource Label}"/>
+              <TextBox x:Name="PortBox" MaxLength="5" KeyDown="ConnectField_KeyDown"/>
+            </StackPanel>
+          </Grid>
+
+          <Button x:Name="JoinButton" Content="Rejoindre la partie" Style="{StaticResource Btn}" Margin="0,26,0,0" Click="Join_Click"/>
+
+          <Grid Margin="0,16,0,16">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition/>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Border Height="1" Background="{StaticResource CardBorderBrush}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text="ou" Foreground="{StaticResource MutedBrush}" Margin="12,0"/>
+            <Border Grid.Column="2" Height="1" Background="{StaticResource CardBorderBrush}" VerticalAlignment="Center"/>
+          </Grid>
+
+          <Button x:Name="HostButton" Content="Héberger une partie sur ce PC" Style="{StaticResource BtnGhost}" Click="Host_Click"/>
+          <TextBlock Text="Lance le serveur ici. Tes amis sur le même réseau rejoignent avec l'adresse IP de ton PC."
+                     Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,0"/>
+
+          <TextBlock x:Name="ConnectError" Foreground="{StaticResource BadBrush}" TextWrapping="Wrap"
+                     TextAlignment="Center" Margin="0,14,0,0"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ================= ÉCRAN DE JEU ================= -->
+    <Grid x:Name="GameView" Visibility="Collapsed" Margin="18">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition/>
+        <ColumnDefinition Width="340"/>
+      </Grid.ColumnDefinitions>
+
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <Grid Margin="2,0,2,14">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock FontSize="26" FontWeight="Black" VerticalAlignment="Center">
+              <Run Text="PENDU"/><Run Text=" 3D" Foreground="{StaticResource AccentBrush}"/>
+            </TextBlock>
+            <Border Style="{StaticResource Pill}" Margin="18,0,0,0">
+              <TextBlock x:Name="RoundText" FontWeight="SemiBold" FontSize="13"/>
+            </Border>
+            <Border Style="{StaticResource Pill}" Margin="8,0,0,0">
+              <TextBlock FontSize="13">
+                <Run Text="Thème :" Foreground="{StaticResource MutedBrush}"/>
+                <Run x:Name="CategoryRun" FontWeight="SemiBold"/>
+              </TextBlock>
+            </Border>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <TextBlock x:Name="LivesText" FontFamily="Segoe UI Symbol" FontSize="22" Foreground="{StaticResource BadBrush}"
+                       VerticalAlignment="Center"/>
+            <Button Content="Quitter" Style="{StaticResource BtnGhost}" Padding="16,8" Margin="16,0,0,0" Click="Leave_Click"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- Vue 3D -->
+        <Border x:Name="ViewHost" Grid.Row="1" CornerRadius="18" Focusable="True" FocusVisualStyle="{x:Null}" Cursor="SizeAll"
+                MouseLeftButtonDown="View_MouseDown" MouseMove="View_MouseMove" MouseLeftButtonUp="View_MouseUp" MouseWheel="View_MouseWheel">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#1E2950" Offset="0"/>
+              <GradientStop Color="#0A0E1A" Offset="1"/>
+            </LinearGradientBrush>
+          </Border.Background>
+          <Grid>
+            <Viewport3D x:Name="Viewport" IsHitTestVisible="False" Margin="6"/>
+            <Border x:Name="Banner" Visibility="Collapsed" VerticalAlignment="Top" HorizontalAlignment="Center"
+                    Margin="0,20,0,0" CornerRadius="14" Padding="26,12">
+              <StackPanel>
+                <TextBlock x:Name="BannerTitle" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="BannerSub" Foreground="#E6FFFFFF" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="Glisser pour tourner • molette pour zoomer • tape les lettres au clavier"
+                       Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="16,12"
+                       VerticalAlignment="Bottom" HorizontalAlignment="Right"/>
+          </Grid>
+        </Border>
+
+        <!-- Mot -->
+        <WrapPanel x:Name="WordPanel" Grid.Row="2" HorizontalAlignment="Center" Margin="0,18,0,12"/>
+
+        <!-- Clavier -->
+        <UniformGrid x:Name="KeyboardPanel" Grid.Row="3" Columns="13" HorizontalAlignment="Center"/>
+
+        <!-- Proposer le mot entier -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+          <TextBox x:Name="WordGuessBox" Width="260" MaxLength="20" CharacterCasing="Upper" KeyDown="WordGuessBox_KeyDown"/>
+          <Button x:Name="WordGuessButton" Content="Proposer le mot" Style="{StaticResource BtnGhost}" Margin="8,0,0,0" Click="WordGuess_Click"/>
+          <TextBlock Text="raté = une erreur" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- Colonne de droite -->
+      <Grid Grid.Column="1" Margin="18,0,0,0">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition/>
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock x:Name="PlayersTitle" Text="JOUEURS" Style="{StaticResource Label}"/>
+            <StackPanel x:Name="PlayersPanel" Margin="0,4,0,0"/>
+            <Border Height="1" Background="{StaticResource CardBorderBrush}" Margin="0,14,0,12"/>
+            <TextBlock x:Name="ServerInfo" Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,0">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="DISCUSSION" Style="{StaticResource Label}"/>
+            <ScrollViewer x:Name="ChatScroll" Grid.Row="1" VerticalScrollBarVisibility="Hidden" Margin="0,4,0,12">
+              <StackPanel x:Name="ChatPanel"/>
+            </ScrollViewer>
+            <Grid Grid.Row="2">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBox x:Name="ChatBox" MaxLength="200" KeyDown="ChatBox_KeyDown"/>
+              <Button Grid.Column="1" Content="Envoyer" Style="{StaticResource Btn}" Padding="14,9" Margin="8,0,0,0" Click="SendChat_Click"/>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>
